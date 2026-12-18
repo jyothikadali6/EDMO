@@ -117,7 +117,7 @@ The repository includes deployment configuration, but a live hosted deployment r
 
 ## AI Tooling
 
-GitHub Copilot assisted with scaffolding, implementation, and review. The project was validated with a production build and the included test suite. Be prepared to explain the implementation and its prototype limitations during review.
+I used GitHub Copilot to help scaffold and implement the application, troubleshoot and rectify code issues, and refine the documentation. I reviewed the resulting changes and validated the project with `npm run build` and `npm test` (18 tests). I can explain the implementation and its prototype limitations during review.
 
 ## Next Steps
 
