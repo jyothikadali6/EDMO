@@ -12,6 +12,23 @@ A campaign-planning prototype for fictional Connected University. Marketing team
 - Use the chat planner to turn a plain-language event description into a brief, then continue through the same approval workflow.
 - Filter campaign activity and export a JSON handoff bundle with the brief, selected channels, assets, launch state, and audit history.
 
+## Assignment Coverage
+
+| Requirement | Status | Notes |
+| --- | --- | --- |
+| Brief, 4-6 recommendations, editable channel budgets, and registration estimates | Complete | Includes six channel options and a goal projection. |
+| Channel drafts, landing page, registration form, and asset editing/regeneration | Complete | One ad per selected channel, plus one landing page and one registration form. |
+| Server-side content checks and approval/launch gates | Complete | Includes Google Search limits, outcome-claim checks, consent, budget, approvals, and launch confirmation. |
+| Marketing/Admissions access and audit trail | Prototype | Admissions is denied by the UI and API when using the demo role. Role and username are supplied in request headers, so this is not production authentication and can be spoofed. |
+| Persistent data | Complete locally | SQLite persists state; the Render configuration mounts a persistent disk. |
+| Offline template generator and optional environment-keyed LLM | Complete | Both use the `TextGenerator` interface. |
+| At least eight meaningful tests | Complete | The suite contains 18 tests. |
+| Chat flow with confirmation gates | Complete | Brief, plan, each asset approval, and launch require confirmation. |
+| README setup, architecture, data model, decisions, next steps, and AI-tool disclosure | Complete | Local setup takes five steps or fewer. |
+| Fictional institution/data | Complete | Uses Connected University and an `example.edu` placeholder; no real student records are included. |
+| GitHub repository | Complete | [github.com/jyothikadali6/EDMO](https://github.com/jyothikadali6/EDMO) |
+| Deployed prototype URL | Outstanding | `render.yaml` is ready, but a Render service has not been created, so there is no live URL yet. |
+
 ## Quick Start
 
 Requires Node.js 20 or later and npm.
