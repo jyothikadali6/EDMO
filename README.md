@@ -102,9 +102,18 @@ Run `npm test`. The 18 tests cover natural-language parsing, valid dates, Google
 
 ## Deployment
 
-`render.yaml` configures a Render Node web service with a persistent disk for SQLite. To deploy, push the repository to GitHub, create a Render Blueprint from it, and apply the configuration. The persistent disk may require a paid Render plan. Add optional LLM settings through the Render environment dashboard; do not put secrets in the repository.
+The repository includes [`render.yaml`](render.yaml), which defines a Node web service, a `0.5c-512mb` paid compute plan, a 1 GB persistent disk mounted at `/var/data`, and the offline template generator. The disk is required because the app stores its SQLite database there; a free service without a persistent disk will not meet the data-persistence requirement.
 
-The repository includes deployment configuration, but a live hosted deployment requires access to GitHub and a hosting account. Launch remains simulated even when the app is deployed.
+### Deploy Using the Render Dashboard
+
+1. Sign in to [Render](https://dashboard.render.com/) and make sure your Render account is connected to GitHub and can access [this repository](https://github.com/jyothikadali6/EDMO).
+2. In the Render Dashboard, choose **New +** and then **Blueprint**.
+3. Select the `jyothikadali6/EDMO` repository and the `master` branch. Render should detect the root-level `render.yaml`.
+4. Review the Blueprint. It should show the `edmo-360-campaign-planner` web service, the `0.5c-512mb` plan, and a 1 GB disk mounted at `/var/data`. Confirm the plan and disk charges shown by Render, then choose **Apply** or **Create Blueprint**.
+5. Open the service's **Events** or **Logs** page and wait for the first deploy to finish successfully. The build command is `npm ci --include=dev && npm run build`; this installs build tools even though `NODE_ENV=production`. The start command is `npm start` and uses the production `tsx` dependency.
+6. Open the service's `onrender.com` URL. Check that the planner loads, then open `<your-service-url>/api/health`; it should return `{"ok":true}`. Create a test brief and refresh the page to confirm the SQLite-backed state persists.
+
+No LLM key is needed for the default deployment. To enable the optional provider, add `TEXT_GENERATOR=llm` and `OPENAI_API_KEY` under the service's **Environment** settings (and optionally `OPENAI_MODEL`), then save and redeploy. Keep secrets in Render's environment settings, never in GitHub. Launch remains simulated even when the app is deployed.
 
 ## Key Decisions
 
