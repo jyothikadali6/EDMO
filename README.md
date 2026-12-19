@@ -20,9 +20,9 @@ A campaign-planning prototype for fictional Connected University. Marketing team
 | Channel drafts, landing page, registration form, and asset editing/regeneration | Complete | One ad per selected channel, plus one landing page and one registration form. |
 | Server-side content checks and approval/launch gates | Complete | Includes Google Search limits, outcome-claim checks, consent, budget, approvals, and launch confirmation. |
 | Marketing/Admissions access and audit trail | Prototype | Admissions is denied by the UI and API when using the demo role. Role and username are supplied in request headers, so this is not production authentication and can be spoofed. |
-| Persistent data | Complete locally | SQLite persists state; the Render configuration mounts a persistent disk. |
+| Persistent data | Complete locally | SQLite persists locally; Render's free web service uses ephemeral storage, so deployed data can reset after spin-down, restart, or redeploy. |
 | Offline template generator and optional environment-keyed LLM | Complete | Both use the `TextGenerator` interface. |
-| At least eight meaningful tests | Complete | The suite contains 18 tests. |
+| At least eight meaningful tests | Complete | The suite contains 19 tests. |
 | Chat flow with confirmation gates | Complete | Brief, plan, each asset approval, and launch require confirmation. |
 | README setup, architecture, data model, decisions, next steps, and AI-tool disclosure | Complete | Local setup takes five steps or fewer. |
 | Fictional institution/data | Complete | Uses Connected University and an `example.edu` placeholder; no real student records are included. |
@@ -98,22 +98,29 @@ Never commit `.env` files or API keys. `.gitignore` excludes environment files a
 
 ## Tests
 
-Run `npm test`. The 18 tests cover natural-language parsing, valid dates, Google Search limits, prohibited outcome claims, email consent, API role denial, budget and plan gates, unsafe asset approval, launch prerequisites, and audit actor/timestamp records.
+Run `npm test`. The 19 tests cover natural-language parsing, valid dates, Google Search limits, prohibited outcome claims, email consent, API role denial, CORS, budget and plan gates, unsafe asset approval, launch prerequisites, and audit actor/timestamp records.
 
 ## Deployment
 
-The repository includes [`render.yaml`](render.yaml), which defines a Node web service, a `0.5c-512mb` paid compute plan, a 1 GB persistent disk mounted at `/var/data`, and the offline template generator. The disk is required because the app stores its SQLite database there; a free service without a persistent disk will not meet the data-persistence requirement.
+This free-tier setup uses Vercel for the frontend and Render's free web service for the API. The Render service uses SQLite on its ephemeral filesystem because free web services do not support persistent disks. **This is suitable for a demo, not reliable data storage:** campaign state and audit history can be lost whenever the free service spins down after inactivity, restarts, or redeploys. The free Render service can also take about a minute to wake after inactivity. For persistent deployed data, use a paid Render disk or change the app to use a managed database.
 
-### Deploy Using the Render Dashboard
+### Deploy the API to Render
 
-1. Sign in to [Render](https://dashboard.render.com/) and make sure your Render account is connected to GitHub and can access [this repository](https://github.com/jyothikadali6/EDMO).
-2. In the Render Dashboard, choose **New +** and then **Blueprint**.
-3. Select the `jyothikadali6/EDMO` repository and the `master` branch. Render should detect the root-level `render.yaml`.
-4. Review the Blueprint. It should show the `edmo-360-campaign-planner` web service, the `0.5c-512mb` plan, and a 1 GB disk mounted at `/var/data`. Confirm the plan and disk charges shown by Render, then choose **Apply** or **Create Blueprint**.
-5. Open the service's **Events** or **Logs** page and wait for the first deploy to finish successfully. The build command is `npm ci --include=dev && npm run build`; this installs build tools even though `NODE_ENV=production`. The start command is `npm start` and uses the production `tsx` dependency.
-6. Open the service's `onrender.com` URL. Check that the planner loads, then open `<your-service-url>/api/health`; it should return `{"ok":true}`. Create a test brief and refresh the page to confirm the SQLite-backed state persists.
+1. Sign in to [Render](https://dashboard.render.com/) and connect GitHub, making sure Render can access [this repository](https://github.com/jyothikadali6/EDMO).
+2. Choose **New + → Blueprint**, select the `master` branch of this repository, and let Render detect `render.yaml`.
+3. Confirm the Blueprint selects the **Free** plan and does not create a persistent disk, then create it.
+4. Wait for the deploy to finish. Open the service URL and check `<your-render-service-url>/api/health`; it should return `{"ok":true}`. Save the service URL for the Vercel setup.
 
-No LLM key is needed for the default deployment. To enable the optional provider, add `TEXT_GENERATOR=llm` and `OPENAI_API_KEY` under the service's **Environment** settings (and optionally `OPENAI_MODEL`), then save and redeploy. Keep secrets in Render's environment settings, never in GitHub. Launch remains simulated even when the app is deployed.
+### Deploy the frontend to Vercel
+
+1. Sign in to [Vercel](https://vercel.com/) and choose **Add New → Project**. Import this same GitHub repository.
+2. Use the repository root as the project root. Vercel should detect Vite; use `npm run build` as the build command and `dist` as the output directory.
+3. Add the environment variable `VITE_API_BASE_URL` with the Render service URL, for example `https://edmo-360-campaign-planner.onrender.com` (no trailing slash). Set it for the Production environment; set it for Preview too if you will test preview deployments.
+4. Deploy and open the Vercel URL. Save the exact production origin, such as `https://edmo-planner.vercel.app`.
+5. In Render, open the service's **Environment** settings and add `FRONTEND_ORIGINS` with the Vercel origin. For example: `https://edmo-planner.vercel.app`. You can list additional exact origins separated by commas if needed. Save the change and let Render redeploy.
+6. Reload the Vercel site and try creating a test brief. Confirm the Render `/api/health` endpoint still responds. Remember that the deployed SQLite data is temporary on the free tier.
+
+The frontend API URL is compiled into the Vercel build, so redeploy Vercel after changing `VITE_API_BASE_URL`. No LLM key is needed; the default template generator works offline. Keep optional provider keys in Render's environment settings, never in GitHub. Launch remains simulated even when deployed.
 
 ## Key Decisions
 
@@ -126,7 +133,7 @@ No LLM key is needed for the default deployment. To enable the optional provider
 
 ## AI Tooling
 
-I used GitHub Copilot to help scaffold and implement the application, troubleshoot and rectify code issues, and refine the documentation. I reviewed the resulting changes and validated the project with `npm run build` and `npm test` (18 tests). I can explain the implementation and its prototype limitations during review.
+I used GitHub Copilot to help scaffold and implement the application, troubleshoot and rectify code issues, and refine the documentation. I reviewed the resulting changes and validated the project with `npm run build` and `npm test` (19 tests). I can explain the implementation and its prototype limitations during review.
 
 ## Next Steps
 

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowRight, Bot, Check, CheckCircle2, CircleAlert, CornerDownLeft, LockKeyhole, MessageSquareText, Sparkles, X } from 'lucide-react';
 import type { AuditEntry, Brief, CampaignAsset, CampaignState, Role } from '../server/types';
+import { apiUrl } from './api';
 import './chat.css';
 
 type Reply = { state: CampaignState; audit: AuditEntry[]; error?: string };
@@ -29,7 +30,7 @@ export default function ChatPanel({ role, user, open, onClose, onSync, currentSt
   const nextId = useRef(2);
 
   const request = async (url: string, method = 'GET', body?: unknown) => {
-    const response = await fetch(`/api${url}`, {
+    const response = await fetch(apiUrl(url), {
       method,
       headers: { 'Content-Type': 'application/json', 'x-user-role': role, 'x-user-name': user },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),

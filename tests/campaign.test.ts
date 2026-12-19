@@ -7,7 +7,8 @@ import { CampaignStore } from '../server/store';
 import type { CampaignAsset } from '../server/types';
 
 const store = new CampaignStore(':memory:');
-const server: Server = createServer(createApp(store, new TemplateGenerator()));
+const frontendOrigin = 'https://planner.example';
+const server: Server = createServer(createApp(store, new TemplateGenerator(), frontendOrigin));
 let baseUrl = '';
 const headers: Record<string, string> = { 'content-type': 'application/json', 'x-user-role': 'marketing', 'x-user-name': 'Aarav Sharma' };
 const testBrief = {
@@ -109,6 +110,21 @@ describe('campaign content checks', () => {
 });
 
 describe('API authorization and approval gates', () => {
+  it('allows browser API requests from the configured frontend origin', async () => {
+    const response = await fetch(`${baseUrl}/api/state`, {
+      method: 'OPTIONS',
+      headers: {
+        origin: frontendOrigin,
+        'access-control-request-method': 'POST',
+        'access-control-request-headers': 'content-type,x-user-role,x-user-name',
+      },
+    });
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get('access-control-allow-origin')).toBe(frontendOrigin);
+    expect(response.headers.get('access-control-allow-headers')).toContain('x-user-role');
+  });
+
   it('requires an authenticated demo role', async () => {
     const result = await call('/state', 'GET', undefined, { 'content-type': 'application/json' });
     expect(result.status).toBe(401);

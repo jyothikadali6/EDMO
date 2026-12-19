@@ -2,7 +2,7 @@ services:
   - type: web
     name: edmo-360-campaign-planner
     runtime: node
-    plan: 0.5c-512mb
+    plan: free
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
@@ -10,10 +10,6 @@ services:
       - key: NODE_ENV
         value: production
       - key: DB_PATH
-        value: /var/data/edmo.sqlite
+        value: /tmp/edmo.sqlite
       - key: TEXT_GENERATOR
         value: template
-    disk:
-      name: campaign-data
-      mountPath: /var/data
-      sizeGB: 1

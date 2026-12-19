@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, ArrowDownToLine, ArrowRight, Bot, CalendarDays, Check, CheckCircle2, ChevronDown, CircleAlert, ClipboardCheck, Clock3, Download, ExternalLink, FileText, Globe2, LayoutDashboard, LockKeyhole, Megaphone, MessageSquare, RefreshCw, ShieldCheck, Sparkles, Target, Users, WalletCards, X } from 'lucide-react';
 import { validateAsset } from '../server/checks';
+import { apiUrl } from './api';
 import ChatPanel from './ChatPanel';
 import './activity.css';
 import type { AuditEntry, Brief, CampaignAsset, CampaignState, Recommendation, Role } from '../server/types';
@@ -38,7 +39,7 @@ export default function App() {
   const [auditFilter, setAuditFilter] = useState<'all' | 'approvals' | 'edits' | 'launches'>('all');
 
   const request = useCallback(async (url: string, method = 'GET', body?: unknown): Promise<ApiReply> => {
-    const response = await fetch(`/api${url}`, {
+    const response = await fetch(apiUrl(url), {
       method,
       headers: { 'Content-Type': 'application/json', 'x-user-role': role, 'x-user-name': user },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),

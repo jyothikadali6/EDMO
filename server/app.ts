@@ -1,4 +1,5 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
+import cors from 'cors';
 import path from 'node:path';
 import { z } from 'zod';
 import { validateAsset } from './checks';
@@ -25,8 +26,20 @@ interface ActorRequest extends Request {
   actor?: { role: Role; name: string };
 }
 
-export function createApp(store: CampaignStore, generator: TextGenerator = configuredGenerator()) {
+export function createApp(
+  store: CampaignStore,
+  generator: TextGenerator = configuredGenerator(),
+  frontendOrigins = process.env.FRONTEND_ORIGINS ?? '',
+) {
   const app = express();
+  const allowedOrigins = frontendOrigins.split(',').map((origin) => origin.trim()).filter(Boolean);
+  if (allowedOrigins.length) {
+    app.use(cors({
+      origin: allowedOrigins,
+      methods: ['GET', 'POST', 'PUT'],
+      allowedHeaders: ['Content-Type', 'x-user-role', 'x-user-name'],
+    }));
+  }
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api', (req: ActorRequest, res: Response, next: NextFunction) => {
